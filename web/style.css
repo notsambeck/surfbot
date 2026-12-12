@@ -1,0 +1,153 @@
+:root {
+  --sky: #d4dee8;
+  --ink: #17283a;
+  --ink-soft: #4b5d70;
+  --rule: rgba(23, 40, 58, 0.2);
+  --water: #1c5560;
+  --foam: #eef6f1;
+  --signal: #c43d0a;
+  /* Laid over the data during night hours. */
+  --night-shade: rgba(12, 22, 38, 0.38);
+  --day-band: transparent;
+  --moon-dark: #5d6f82;
+  --moon-lit: #fbfdf9;
+  --gutter: 5.8rem;
+  /* Every size is in rem, so the whole board scales with the screen. */
+  font-size: min(2.4vw, 4.2vh);
+}
+
+/* After sunset the whole board goes dark. */
+:root[data-sun="down"] {
+  --sky: #16262e;
+  --ink: #dce6e2;
+  --ink-soft: #a3b7b3;
+  --rule: rgba(220, 230, 226, 0.2);
+  --water: #124a56;
+  --foam: #e4efe9;
+  --signal: #f0763a;
+  --night-shade: rgba(0, 0, 0, 0.58);
+  --day-band: rgba(120, 165, 210, 0.22);
+  --moon-dark: #3a4e56;
+  --moon-lit: #eef1e4;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--sky);
+  color: var(--ink);
+  /* Nimbus Sans is a Helvetica clone that Linux can install as fonts-urw-base35. */
+  font-family: Helvetica, "Nimbus Sans", "Nimbus Sans L", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.1;
+  cursor: none;
+}
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+#board {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 1.8rem 1.1fr 1fr 1fr 1.5fr;
+}
+/* With no tide station configured, the tide row is left out. */
+#board[data-tide="off"] { grid-template-rows: 1.8rem 1fr 1fr 1.5fr; }
+#board[data-tide="off"] #tide { display: none; }
+
+/* Today's date, just under the clock, at the top of the first row's label. */
+.date {
+  position: absolute;
+  z-index: 1;
+  left: 0.5rem;
+  top: calc(100% + 0.25rem);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.row { position: relative; min-height: 0; }
+
+.label {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--gutter);
+  padding: 0.35rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.label b { font-weight: 700; font-size: 0.88rem; }
+.label span { color: var(--ink-soft); font-size: 0.8rem; }
+/* Sits along the bottom of the row, level with the gust numbers or rain bars. */
+.label .bottom { position: absolute; left: 0.5rem; bottom: 0.3rem; font-size: 0.75rem; }
+.legend {
+  height: 0.45rem;
+  margin-top: 0.3rem;
+  border-radius: 2px;
+  background: linear-gradient(to right, #3b78d8 0%, #3aa757 20%, #e9c033 40%, #ef8a2a 60%, #d8392b 100%);
+}
+.legend-scale { display: flex; justify-content: space-between; margin-top: 0.15rem; }
+.label .legend-scale span { font-size: 0.7rem; }
+
+.label #stale { color: var(--signal); font-weight: 700; }
+.label.clock { flex-direction: row; align-items: baseline; padding-top: 0.2rem; font-weight: 700; font-size: 1.55rem; line-height: 1; letter-spacing: -0.02em; }
+.label.clock span { font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); margin-left: 0.1em; letter-spacing: 0; }
+
+.axis-text { fill: var(--ink-soft); font-size: 0.85rem; }
+.axis-day { fill: var(--ink); font-weight: 700; font-size: 0.95rem; }
+.value { fill: var(--ink); font-weight: 700; font-size: 0.95rem; }
+.detail { fill: var(--ink-soft); font-size: 0.75rem; }
+.tide-label { font-weight: 700; font-size: 0.72rem; }
+.tide-time { font-size: 0.58rem; }
+/* A halo in the water color keeps labels readable where a low tide dips behind them. */
+.tide-label, .tide-time { fill: var(--foam); stroke: var(--water); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
+.label .now { color: var(--signal); font-weight: 700; font-size: 0.85rem; }
+.rain-text { fill: var(--ink-soft); font-size: 0.7rem; }
+
+#empty { position: fixed; inset: 0; display: grid; place-items: center; font-size: 1.5rem; }
+#empty[hidden] { display: none; }
+/* Swell labels: height in bold, period lighter, so two fit side by side every six hours. */
+.swell-label { fill: var(--ink); }
+.swell-label .height { font-weight: 700; }
+.swell-label .period { fill: var(--ink-soft); }
+.swell-label.first { font-size: 0.9rem; }
+.swell-label.first .period { font-size: 0.75rem; }
+.swell-label.second { font-size: 0.72rem; }
+.swell-label.second .height { fill: var(--ink-soft); }
+
+/* Satellite loop over tomorrow and the day after. app.js sets its box and fades it in and out. */
+#satellite {
+  position: fixed;
+  overflow: hidden;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+  box-shadow: -0.15rem 0 0.6rem rgba(0, 0, 0, 0.35);
+}
+#satellite.showing { opacity: 1; visibility: visible; transition: opacity 1.2s ease; }
+/* app.js fetches each frame at the panel's size. */
+#satellite-canvas { width: 100%; height: 100%; display: block; }
+#satellite-mark {
+  position: absolute;
+  width: 0.8rem;
+  height: 0.8rem;
+  /* Home is centered vertically. app.js sets how far across it is. */
+  top: 50%;
+  margin: -0.4rem 0 0 -0.4rem;
+  border: 0.14rem solid var(--signal);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.08rem rgba(0, 0, 0, 0.6);
+}
+#satellite-caption {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.5rem;
+  color: #fff;
+  font-size: 0.75rem;
+  text-shadow: 0 0 0.25rem #000, 0 0 0.25rem #000;
+}
+#satellite-caption b { font-size: 0.9rem; margin-left: 0.2em; }

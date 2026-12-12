@@ -1,0 +1,10 @@
+[Unit]
+Description=Forecast display: local web server and data fetcher
+
+[Service]
+ExecStart=/usr/bin/python3 @APP_DIR@/serve.py --config @APP_DIR@/config.json --port @PORT@
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

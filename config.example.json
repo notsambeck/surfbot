@@ -1,0 +1,8 @@
+{
+  "home": { "name": "San Francisco", "lat": 37.7749, "lon": -122.4194 },
+  "surf": { "name": "Ocean Beach", "lat": 37.76, "lon": -122.55 },
+  "tide": { "station": "9414290", "name": "San Francisco" },
+  "satellite": { "layer": "auto", "span_degrees": 42, "home_across": 0.75 },
+  "timezone": "auto",
+  "refresh_minutes": 30
+}

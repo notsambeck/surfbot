@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forecast</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg id="scene" aria-hidden="true"></svg>
+
+  <main id="board">
+    <div class="row" id="axis"><div class="label clock" id="clock"></div><div class="date" id="date"></div></div>
+    <div class="row" id="tide"><div class="label"><b>Tide</b><span class="now" id="tide-now"></span><span class="bottom" id="stale"></span></div></div>
+    <div class="row" id="swell"><div class="label">
+      <b>Swell</b><span>ft, period</span>
+      <div class="legend"></div>
+      <div class="legend-scale"><span>5s</span><span>20s</span></div>
+    </div></div>
+    <div class="row" id="wind"><div class="label"><b>Wind</b><span>mph</span><span class="bottom">gust</span></div></div>
+    <div class="row" id="weather"><div class="label"><b>Weather</b><span>°F</span><span class="bottom">rain</span></div></div>
+  </main>
+
+  <!-- Takes turns with the forecast over tomorrow and the day after. -->
+  <div id="satellite" aria-hidden="true">
+    <canvas id="satellite-canvas"></canvas>
+    <div id="satellite-mark"></div>
+    <div id="satellite-caption">Satellite <b id="satellite-time"></b></div>
+  </div>
+
+  <p id="empty" hidden>No forecast yet. Start it with python3 serve.py, or run python3 fetch.py.</p>
+
+  <script src="app.js"></script>
+</body>
+</html>
