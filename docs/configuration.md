@@ -27,6 +27,7 @@ Copy `config.example.json` to `config.json` and edit it. `config.json` is ignore
 | `satellite.home_across` | no | How far across the map your location sits, from 0 (west edge) to 1 (east edge). Default 0.75, which puts the ocean to the west. Use about 0.25 on an east-facing coast. |
 | `timezone` | no | `"auto"` (default) uses the location's zone. Or an IANA name like `"Europe/Lisbon"`. |
 | `refresh_minutes` | no | How often `serve.py` fetches new data. Default 30. |
+| `brightness` | no | Raspberry Pi only: `{ "day": 50, "night": 0 }` sets the monitor's backlight, 0 to 100, from sunrise and sunset. See [Night dimming](raspberry-pi.md#night-dimming). |
 
 ## Finding the surf point
 

@@ -16,10 +16,14 @@ fi
 python3 "$APP_DIR/fetch.py" --config "$APP_DIR/config.json"
 
 mkdir -p "$UNIT_DIR"
-sed -e "s|@APP_DIR@|$APP_DIR|g" -e "s|@PORT@|$PORT|g" "$APP_DIR/pi/forecast.service" >"$UNIT_DIR/forecast.service"
+for unit in forecast.service forecast-brightness.service forecast-brightness.timer; do
+  sed -e "s|@APP_DIR@|$APP_DIR|g" -e "s|@PORT@|$PORT|g" "$APP_DIR/pi/$unit" >"$UNIT_DIR/$unit"
+done
 systemctl --user daemon-reload
 systemctl --user enable forecast.service
 systemctl --user restart forecast.service
+# Does nothing unless config.json has a "brightness" section.
+systemctl --user enable --now forecast-brightness.timer
 
 # A user autostart file replaces the system one, so start from a copy of it.
 chmod +x "$APP_DIR/pi/kiosk.sh"

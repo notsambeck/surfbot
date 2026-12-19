@@ -1,0 +1,6 @@
+[Unit]
+Description=Forecast display: set monitor brightness for day or night
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 @APP_DIR@/pi/brightness.py --config @APP_DIR@/config.json
